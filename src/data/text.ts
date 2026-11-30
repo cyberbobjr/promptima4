@@ -40,6 +40,7 @@ export function fmt(template: string, params: Record<string, string | number>): 
 }
 
 const registry = new Map<string, TextSpec>();
+const namespaces = new WeakMap<object, { ns: string; keys: string[] }>();
 let catalog: Record<string, string | readonly string[]> = {};
 let fallback: Record<string, string | readonly string[]> = {};
 const missing = new Set<string>();
@@ -73,13 +74,30 @@ export function gameText(key: string): string | readonly string[] {
 
 export function defineTexts<T extends Record<string, SpecInput>>(ns: string, spec: T): Texts<T> {
   const out = {} as Record<string, unknown>;
+  const keys = Object.keys(spec);
   for (const [k, v] of Object.entries(spec)) {
     const key = `${ns}.${k}`;
     if (registry.has(key)) throw new Error(`duplicate text key ${key}`);
     registry.set(key, typeof v === "number" ? str(v) : v);
     Object.defineProperty(out, k, { enumerable: true, get: () => gameText(key) });
   }
+  namespaces.set(out, { ns, keys });
   return out as Texts<T>;
+}
+
+/**
+ * Same shape as a `defineTexts` object, reading from the original (English) fallback catalog
+ * instead of the active language. Used to accept original dialogue keywords in translated games.
+ */
+export function englishTexts<T extends object>(texts: T): T {
+  const meta = namespaces.get(texts);
+  if (!meta) throw new Error("englishTexts: expected a defineTexts object");
+  const out = {} as Record<string, unknown>;
+  for (const k of meta.keys) {
+    const key = `${meta.ns}.${k}`;
+    Object.defineProperty(out, k, { enumerable: true, get: () => fallback[key] ?? gameText(key) });
+  }
+  return out as T;
 }
 
 /** Every declared text, for the extractor and the tests. */

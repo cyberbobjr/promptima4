@@ -1,7 +1,7 @@
 // Messages of the magic modules, by location in AVATAR.EXE (or port() for texts written for this port,
 // in src/i18n/game/<lang>/magic.json). See src/data/text.ts.
 // Prompts ending in \x12\x12\b are printed by the key prompt routine (a blank, then the cursor).
-import { defineTexts } from "../../data/text";
+import { defineTexts, portList } from "../../data/text";
 
 export const MSG_MAGIC = defineTexts("msg.magic", {
   // ---- spells: cast 1000:6E4A, handlers DS:216E, mixing 1000:8C08
@@ -72,6 +72,8 @@ export const MSG_MAGIC = defineTexts("msg.magic", {
   skullAloft: 0x036b,
   skullCast: 0x03a5,
 
+  /** Alternate stone color names accepted when typing (e.g. masculine forms in French; empty in English). */
+  stoneColorAliases: portList(8),
   // ---- S)earch 1000:913A and finds 1000:8D4B..90C5
   search: 0x2914,
   driftOnly: 0x0933,

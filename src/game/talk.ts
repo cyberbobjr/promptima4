@@ -6,6 +6,7 @@ import { rand8 } from "./rng";
 import type { Npc, TownMap } from "./maps";
 import { T } from "./tiles";
 import { JOIN_RULES } from "../data/tables";
+import { englishTexts } from "../data/text";
 import { LB, TALK } from "./town/strings";
 import { MSG_TOWN } from "./texts/town";
 import { answerLetter, askYN, nl, pause, putc, putNum, readLine, readNumber, say, sayRaw, strnieq, waitKey } from "./prompts";
@@ -195,6 +196,8 @@ async function lordBritish(g: Game) {
   await lbAsk(g, null);
 }
 
+const LB_EN = englishTexts(LB);
+
 /** Lord British's question loop (keywords DS:0x6FF0 matched on 4 characters, answers DS:0x7022). */
 async function lbAsk(g: Game, prompt: string | null) {
   for (;;) {
@@ -204,6 +207,7 @@ async function lbAsk(g: Game, prompt: string | null) {
     let k = 0;
     if (q) {
       k = LB.keywords.findIndex((w) => strnieq(q, w, 4));
+      if (k === -1) k = LB_EN.keywords.findIndex((w) => strnieq(q, w, 4));
     }
     if (k === 0) break;
     if (k === -1) await say(g, LB.cannot);

@@ -11,6 +11,7 @@ import {
   INN_HEAL, INNS, REAGENT_SHOPS, SHOP_COUNTER_ROWS, SHOP_KIND_ORDER, TAVERNS, TOWN_IDS, WEAPON_PRICES, WEAPON_SHOPS,
   type ShopKind, type TownId,
 } from "../data/tables";
+import { englishTexts } from "../data/text";
 import { ARMOUR, FOOD, GUILD, HAWKWIND, HEALER, HORSES, INN, REAGENTS, TALK, TAVERN, WEAPONS } from "./town/strings";
 import {
   askKey, askMember, askYN, delay, nl, pause, putc, putNum, readLine, readNumber, say, strnieq, waitKey,
@@ -20,6 +21,9 @@ import { canAct, isAlive } from "./party";
 import { playEffect, SFX } from "../audio/speaker";
 import { inverted, statusRowRect, VIEWPORT_RECT } from "../ui/invert";
 import type { PlayerRecord } from "../formats/save";
+
+const TAVERN_EN = englishTexts(TAVERN);
+const HAWKWIND_EN = englishTexts(HAWKWIND);
 
 type Player = Game["save"]["players"][number];
 
@@ -441,6 +445,10 @@ async function tavern(g: Game, town: TownId) {
       const q = await readLine(g, 15);
       let t = 6;
       while (t >= 0 && !strnieq(q, S.topics[t], 16)) t--;
+      if (t < 0) {
+        t = 6;
+        while (t >= 0 && !strnieq(q, TAVERN_EN.topics[t], 16)) t--;
+      }
       if (t === 6) t = 3; // "mandrake root"
       // literal 1000:DEF6 (CMP/JGE): a tavern only knows the topics from its own index on
       if (t < idx) await say(g, S.fraid);
@@ -716,9 +724,14 @@ async function hawkwind(g: Game) {
   for (;;) {
     await say(g, q === "" ? S.path : S.other);
     q = await readLine(g, 15);
-    if (!q || strnieq(q, S.none, 16) || strnieq(q, S.bye, 16)) break;
+    if (!q || strnieq(q, S.none, 16) || strnieq(q, S.bye, 16)
+      || strnieq(q, HAWKWIND_EN.none, 16) || strnieq(q, HAWKWIND_EN.bye, 16)) break;
     let v = 7;
     while (v >= 0 && !strnieq(q, S.virtues[v], 4)) v--;
+    if (v < 0) {
+      v = 7;
+      while (v >= 0 && !strnieq(q, HAWKWIND_EN.virtues[v], 4)) v--;
+    }
     if (v < 0) { await say(g, S.notSubject); continue; }
     nl(g);
     const k = s.karma[v];

@@ -10,6 +10,9 @@ export interface Dialogue {
   response1: string; response2: string;
   question: string; yes: string; no: string;
   keyword1: string; keyword2: string;
+  /** Original (English) keywords preserved when a translated overlay replaces keyword1/keyword2. */
+  origKeyword1?: string;
+  origKeyword2?: string;
 }
 
 export function decodeTalk(src: Uint8Array): (Dialogue | null)[] {

@@ -213,7 +213,9 @@ export class AssetStore {
     const orig = await this.json<(Dialogue | null)[]>(`talk/${base(file)}.json`);
     if (this.lang === "en") return orig;
     const tr = await this.optionalJson<(Partial<Dialogue> | null)[]>(`i18n/${this.lang}/talk/${base(file)}.json`);
-    return orig.map((d, i) => (d && tr?.[i] ? { ...d, ...tr[i] } : d));
+    return orig.map((d, i) => (d && tr?.[i]
+      ? { ...d, ...tr[i], origKeyword1: d.keyword1, origKeyword2: d.keyword2 }
+      : d));
   }
 
   /** An arena by file name ("GRASS.CON"; "CAMP.DNG" is the camp arena underground). */

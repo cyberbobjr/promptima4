@@ -108,6 +108,14 @@ export async function peerAtMap(g: Game) {
 
 // ------------------------------------------------------------------ U)se
 
+/** Index of a stone color typed by the player (0..7), accepting catalog names and language aliases (e.g. masculine in French). */
+export function matchStoneColor(typed: string): number {
+  if (!typed) return -1;
+  const i = STONE_COLORS.findIndex((c) => sameText(c, typed, 12));
+  if (i >= 0) return i;
+  return M.stoneColorAliases.findIndex((c) => c && sameText(c, typed, 12));
+}
+
 /** Stones at a dungeon altar room (1000:01E1): the member must stand on the altar square (5,5). */
 async function altarStones(g: Game) {
   const s = g.save, ctx = useContext;
@@ -117,7 +125,7 @@ async function altarStones(g: Game) {
     for (let i = 1; i < 5; i++) {
       say(g, String.fromCharCode(0x40 + i) + ":");
       const name = await g.getLine(11);
-      const idx = STONE_COLORS.findIndex((c) => sameText(c, name, 12));
+      const idx = matchStoneColor(name);
       if (idx < 0 || !(s.stones & (1 << idx))) { if (name) say(g, M.noneOwned); return; }
       if (used & (1 << idx)) { say(g, M.alreadyUsed); return; }
       used |= 1 << idx;
@@ -148,7 +156,7 @@ async function useStone(g: Game) {
     if (sameText(answer, VIRTUES[level], 14)) {
       say(g, M.useThyStone);
       answer = await g.getLine(11);
-      const idx = STONE_COLORS.findIndex((c) => sameText(answer, c, 12));
+      const idx = matchStoneColor(answer);
       if (idx >= 0) {
         if (!(s.stones & (1 << idx))) { say(g, M.youHaveNone); return; }
         if (idx === level) {
