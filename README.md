@@ -58,22 +58,19 @@ translations (`assets/i18n/`), and the 2026 edition's own graphics, sounds and m
 and illustrations, ElevenLabs effects, Suno tracks). The 2026 edition is active by default; the **`87`**
 button on the title screen (or *Options*) switches to the original 1987 assets at any time.
 
-**Not shipped**: your local `PARTY.SAV` and the upscaled tile packs derived from the original tiles
-(`assets/packs/*-derived/`). If you own Ultima IV (it is free on GOG) and want to re-run the extractor
-or generate the Scale4x/Scale3x packs:
+**Re-extracting (optional)**: everything needed to play both the 2026 edition and the original 1987 mode
+is already included, so no extraction step is required. If you want to re-extract from a local Ultima IV
+DOS install (for example to import your own `PARTY.SAV` or generate the optional Scale4x/Scale3x upscaled
+packs in `assets/packs/*-derived/`):
 
 ```powershell
 npm run extract -- --game-dir "C:\Program Files\GOG Galaxy\Games\Ultima 4"
 ```
 
-The tool (`tools/extract-assets.ts`) unpacks `AVATAR.EXE` (EXEPACK) in memory, reads its texts and
-`TITLE.EXE`'s at the offsets declared in the source, refreshes `assets/original/`, and builds the Scale4x
-and Scale3x packs (`assets/packs/*-derived/`, `--no-packs` skips them). Without `--game-dir` it uses
-`U4_GAME_DIR` or the GOG Galaxy location above. The original install is never modified: saves go to the
-app data directory (Tauri) or to `localStorage` (browser mode).
-
-The source only declares *where* each original text lives (for example `talk.youSay: 0x2a62`, a DS
-offset in `AVATAR.EXE`); the texts themselves come from the extracted catalog at runtime.
+The tool (`tools/extract-assets.ts`) unpacks `AVATAR.EXE` (EXEPACK) in memory, refreshes `assets/original/`,
+and builds the optional Scale4x/Scale3x packs (`--no-packs` skips them). Without `--game-dir` it uses
+`U4_GAME_DIR` or the default GOG Galaxy path. Your original install is never modified: saves go to the
+app data directory (Tauri) or `localStorage` (browser mode).
 
 ## Running
 

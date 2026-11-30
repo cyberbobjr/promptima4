@@ -60,23 +60,20 @@ traductions françaises (`assets/i18n/`), ainsi que les graphismes, sons et musi
 affichée par défaut ; le bouton **`87`** sur l'écran-titre (ou *Options*) permet de basculer à tout
 moment sur les assets originaux de 1987.
 
-**Non fourni** : votre `PARTY.SAV` local et les packs de tuiles agrandis dérivés des tuiles originales
-(`assets/packs/*-derived/`). Si vous possédez Ultima IV (gratuit sur GOG) et souhaitez relancer
-l'extracteur ou générer les packs Scale4x/Scale3x :
+**Ré-extraction (optionnelle)** : tout ce qui est nécessaire pour jouer en édition 2026 comme en mode
+original 1987 est déjà inclus, aucune étape d'extraction n'est requise. Si vous souhaitez malgré tout
+ré-extraire depuis une installation DOS locale d'Ultima IV (par exemple pour importer votre propre
+`PARTY.SAV` ou générer les packs agrandis Scale4x/Scale3x dans `assets/packs/*-derived/`) :
 
 ```powershell
 npm run extract -- --game-dir "C:\Program Files\GOG Galaxy\Games\Ultima 4"
 ```
 
-L'outil (`tools/extract-assets.ts`) décompresse `AVATAR.EXE` (EXEPACK) en mémoire, lit ses textes et
-ceux de `TITLE.EXE` aux offsets déclarés dans le code, met à jour `assets/original/` et construit les
-packs Scale4x et Scale3x (`assets/packs/*-derived/`, `--no-packs` les saute). Sans `--game-dir`, il
-utilise `U4_GAME_DIR` ou l'emplacement GOG Galaxy ci-dessus. L'installation originale n'est jamais
-modifiée : les sauvegardes vont dans le dossier de données de l'application (Tauri) ou dans le
-`localStorage` (mode navigateur).
-
-Le code source déclare seulement *où* se trouve chaque texte original (par exemple
-`talk.youSay: 0x2a62`, un offset DS dans `AVATAR.EXE`) ; les textes viennent du catalogue extrait.
+L'outil (`tools/extract-assets.ts`) décompresse `AVATAR.EXE` (EXEPACK) en mémoire, régénère
+`assets/original/` et construit les packs optionnels Scale4x/Scale3x (`--no-packs` les saute). Sans
+`--game-dir`, il utilise `U4_GAME_DIR` ou l'emplacement GOG Galaxy par défaut. Votre installation
+originale n'est jamais modifiée : les sauvegardes vont dans le dossier de données de l'application
+(Tauri) ou dans `localStorage` (mode navigateur).
 
 ## Lancer
 
