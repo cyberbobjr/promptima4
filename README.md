@@ -7,7 +7,7 @@
 <p align="center"><img src="docs/screenshots/promptima-iv-thumbnail.jpg" alt="Promptima IV" width="860"></p>
 
 <table>
-<tr><td width="50%"><img src="docs/screenshots/title.png" alt="The 2026 title screen"><br><sub>The 2026 title screen</sub></td><td width="50%"><img src="docs/screenshots/original/title.png" alt="The 1987 title screen"><br><sub>The 1987 title screen</sub></td></tr>
+<tr><td width="50%"><img src="docs/screenshots/original/title.png" alt="The 1987 title screen"><br><sub>The 1987 title screen</sub></td><td width="50%"><img src="docs/screenshots/title.png" alt="The 2026 title screen"><br><sub>The 2026 title screen</sub></td></tr>
 </table>
 
 A reimplementation of **Ultima IV: Quest of the Avatar** (DOS version, as sold by GOG) written in

@@ -7,7 +7,7 @@
 <p align="center"><img src="docs/screenshots/promptima-iv-thumbnail.jpg" alt="Promptima IV" width="860"></p>
 
 <table>
-<tr><td width="50%"><img src="docs/screenshots/title.png" alt="L'écran titre 2026"><br><sub>L'écran titre 2026</sub></td><td width="50%"><img src="docs/screenshots/original/title.png" alt="L'écran titre de 1987"><br><sub>L'écran titre de 1987</sub></td></tr>
+<tr><td width="50%"><img src="docs/screenshots/original/title.png" alt="L'écran titre de 1987"><br><sub>L'écran titre de 1987</sub></td><td width="50%"><img src="docs/screenshots/title.png" alt="L'écran titre 2026"><br><sub>L'écran titre 2026</sub></td></tr>
 </table>
 
 Réimplémentation d'**Ultima IV: Quest of the Avatar** (version DOS vendue par GOG) en TypeScript,
