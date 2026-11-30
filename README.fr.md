@@ -2,9 +2,13 @@
 
 *[English version](README.md)*
 
-**Jouer dans le navigateur : [promptima.app](https://promptima.app)** · [Devlog](https://promptima.app/devlog/)
+**Jouer dans le navigateur : [promptima.app](https://promptima.app)** · [Devlog](https://promptima.app/devlog/) · [Changelog](CHANGELOG.md)
 
-<p align="center"><img src="docs/screenshots/title.png" alt="L'écran titre" width="860"></p>
+<p align="center"><img src="docs/screenshots/promptima-iv-thumbnail.jpg" alt="Promptima IV" width="860"></p>
+
+<table>
+<tr><td width="50%"><img src="docs/screenshots/title.png" alt="L'écran titre 2026"><br><sub>L'écran titre 2026</sub></td><td width="50%"><img src="docs/screenshots/original/title.png" alt="L'écran titre de 1987"><br><sub>L'écran titre de 1987</sub></td></tr>
+</table>
 
 Réimplémentation d'**Ultima IV: Quest of the Avatar** (version DOS vendue par GOG) en TypeScript,
 avec un rendu three.js et une application de bureau Tauri v2.

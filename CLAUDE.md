@@ -60,3 +60,4 @@ npx tsx tools/packs/upscale.ts --algo scale2x # another derived pack -> assets/p
 - Ported rules, formulas and tables cite the original function (`1000:xxxx`, == unpacked image offset) and data (`DS:xxxx`, == image offset `0xF0D0 + x`) addresses in comments. Keep doing so; add new findings to `docs/RE_NOTES.md`.
 - Where the port interprets rather than copies (CPU-speed timings, 3D dungeon look), mark it in the source.
 - Line endings are LF (`.gitattributes`).
+- Versioning & changelog: document notable changes under `[Unreleased]` in `CHANGELOG.md` (Keep a Changelog / SemVer). When cutting a release, keep `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml` in sync and tag `vX.Y.Z`.
