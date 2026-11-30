@@ -13,6 +13,7 @@ export interface Npc {
   index?: number;    // slot in the .ULT NPC table (0..31)
   tile: number;      // base tile (animation frames are derived)
   x: number; y: number;
+  prevX?: number; prevY?: number;
   movement: number;  // 0 fixed, 1 wander, 0x80 follow, 0xff attack
   talk: number;      // 1-based dialogue index, 0 = none
   dialogue: Dialogue | null;

@@ -639,7 +639,7 @@ export async function runDungeon(g: Game, loc: LocationDef, resume?: { map: Uint
 }
 
 /** Dev helper: `__toDungeon(17..24)` puts the party on that dungeon's entrance (then press E). */
-if (import.meta.env.DEV) {
+if (import.meta.env.DEV && typeof window !== "undefined") {
   (window as unknown as { __toDungeon: (id: number) => void }).__toDungeon = (id: number) => {
     const g = (window as unknown as { __game?: Game }).__game;
     const loc = LOCATIONS[id];

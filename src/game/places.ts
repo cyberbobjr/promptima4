@@ -3,41 +3,95 @@ import { assets } from "../assets/store";
 import { MAP_ENTRY } from "../data/tables";
 import type { Game } from "./game";
 import { LocKind, locationAt, SHRINES, VIRTUES, type LocationDef } from "./locations";
-import { DIRS, setTile, tileAt, type Dir, type TownMap } from "./maps";
-import { rand } from "./rng";
+import { DIRS, setTile, tileAt, type Npc, type TownMap } from "./maps";
+import { rand, rand8 } from "./rng";
 import { talkTo } from "./talk";
-import { isTalkOver, T, tileFlags, Walk } from "./tiles";
+import { isTalkOver, slowChance, T, tileFlags, Walk } from "./tiles";
 import { runDungeon } from "./dungeon";
 import { MSG_CORE } from "./texts/core";
 import { TALK } from "./town/strings";
 import { playEffect, SFX } from "../audio/speaker";
 import { cue } from "../audio/sounds";
 
-/** Townsfolk movement at the end of a turn; hostile ones attack when adjacent. */
+/** Signed byte sign (-1, 0, +1), 1000:4FD7 on CBW(rand8()). */
+const randStep = () => Math.sign((rand8() << 24) >> 24);
+
+/** 1000:4E94: whether town NPC `n` may enter `(nx, ny)`. */
+function npcCanEnter(g: Game, town: TownMap, n: Npc, nx: number, ny: number): boolean {
+  if (nx < 0 || ny < 0 || nx >= 32 || ny >= 32) return false;
+  const t = tileAt(town, nx, ny);
+  // 1000:29EF: slow terrain refuses the step probabilistically
+  const slow = slowChance(t);
+  if (slow && rand(1000) < slow * 1000) return false;
+  // 1000:4ED6: another NPC (except a chest, 0x3C) or the party blocks the square
+  if (nx === g.px && ny === g.py) return false;
+  if (town.npcs.some((o) => o !== n && o.tile !== T.CHEST && o.x === nx && o.y === ny)) return false;
+  // 1000:4F12: 1/4 chance to refuse stepping back onto the previous square
+  if (n.tile !== T.PIRATE_SHIP && nx === n.prevX && ny === n.prevY && (rand8() & 3) === 0) return false;
+  // 1000:4F2E: terrain rules (townsfolk < 0x80 use Walk.Foot; sea/flying/ghost monsters in towns)
+  if (n.tile < 0x80) return (tileFlags(t) & Walk.Foot) !== 0;
+  if (n.tile < 0x8e) return n.tile === T.PIRATE_SHIP ? t <= 1 : t <= 2;
+  const base = n.tile & ~3;
+  if (n.tile === 0x8e || base === 0x94 || base === 0xb4 || base === 0xf0 || base === 0xf8 || base === 0xfc) {
+    return t <= 2 || (tileFlags(t) & Walk.Foot) !== 0;
+  }
+  if (base === 0x9c || base === 0xec) return t >= 3 && t !== T.ENERGY_FIELD;
+  return (tileFlags(t) & Walk.Foot) !== 0;
+}
+
+/** 1000:4FF8: commit a town NPC move, remembering its previous square. */
+function stepNpc(n: Npc, nx: number, ny: number) {
+  n.prevX = n.x;
+  n.prevY = n.y;
+  n.x = nx;
+  n.y = ny;
+}
+
+/**
+ * 1000:51A7: try one step in direction `(sx, sy)` with up to `retries` random fallbacks.
+ * When `sx !== 0`, a coin flip (`rand8() & 1`) tries the horizontal step first (and stops if
+ * blocked, without falling back to Y); otherwise Y is tried when `sy !== 0`, else X. Follow
+ * NPCs (0x80) do not retry randomly when blocked.
+ */
+function tryMoveNpc(g: Game, town: TownMap, n: Npc, sx: number, sy: number, retries: number) {
+  if ((rand8() & 1) && sx !== 0) {
+    if (npcCanEnter(g, town, n, n.x + sx, n.y)) stepNpc(n, n.x + sx, n.y);
+    return;
+  }
+  if (sy !== 0) {
+    if (npcCanEnter(g, town, n, n.x, n.y + sy)) stepNpc(n, n.x, n.y + sy);
+    return;
+  }
+  if (sx !== 0 && npcCanEnter(g, town, n, n.x + sx, n.y)) {
+    stepNpc(n, n.x + sx, n.y);
+    return;
+  }
+  if (n.movement === 0x80 || retries < 0) return;
+  tryMoveNpc(g, town, n, randStep(), randStep(), retries - 1);
+}
+
+/**
+ * Townsfolk movement at the end of a turn (1000:5293): slots walked 31..0.
+ * 0 = fixed, 1 = wander (50% chance per turn), 0x80 = follow, 0xFF/hostile = attack.
+ */
 export function moveNpcs(g: Game, town: TownMap) {
-  for (const n of town.npcs) {
+  for (let i = town.npcs.length - 1; i >= 0; i--) {
+    const n = town.npcs[i];
     if (n.movement === 0) continue;
-    // hostile townsfolk (guards after a crime, movement 0xFF) attack when adjacent
-    if ((n.hostile || n.movement === 0xff) && Math.abs(n.x - g.px) + Math.abs(n.y - g.py) === 1) {
-      g.pendingAttack = { tile: n.tile, x: n.x, y: n.y };
+    if (n.movement < 0x80 && !n.hostile) {
+      // 1000:52B9: wander (movement == 1), moves half the turns
+      if ((rand8() & 1) === 0) continue;
+      tryMoveNpc(g, town, n, randStep(), randStep(), 2);
       continue;
     }
-    let dx = 0, dy = 0;
-    if (n.movement === 1) {
-      if (rand(2)) continue;
-      const d = (["N", "S", "E", "W"] as Dir[])[rand(4)];
-      [dx, dy] = DIRS[d];
-    } else {
-      // follow / attack: step towards the party
-      const ddx = Math.sign(g.px - n.x), ddy = Math.sign(g.py - n.y);
-      if (Math.abs(g.px - n.x) > Math.abs(g.py - n.y)) dx = ddx; else dy = ddy;
+    // 1000:52DF: follow (0x80) or attack (0xFF / hostile)
+    const dx = g.px - n.x, dy = g.py - n.y;
+    const dist = Math.abs(dx) + Math.abs(dy);
+    if (dist >= 2) {
+      tryMoveNpc(g, town, n, Math.sign(dx), Math.sign(dy), 2);
+    } else if (n.hostile || n.movement === 0xff) {
+      g.pendingAttack = { tile: n.tile, x: n.x, y: n.y };
     }
-    const nx = n.x + dx, ny = n.y + dy;
-    if (nx < 0 || ny < 0 || nx >= 32 || ny >= 32) continue;
-    if (!(tileFlags(tileAt(town, nx, ny)) & Walk.Foot) || tileAt(town, nx, ny) === T.DOOR) continue;
-    if (nx === g.px && ny === g.py) continue;
-    if (town.npcs.some((o) => o !== n && o.x === nx && o.y === ny)) continue;
-    n.x = nx; n.y = ny;
   }
 }
 
@@ -84,7 +138,7 @@ export async function enterTown(g: Game, loc: LocationDef, level: number, at?: [
     npcs: npcs
       // 1000:3F4A: in the virtue towns the companion (slot 31) is gone if that class is already in the party
       .filter((n) => !(n.index === 31 && loc.id >= 5 && loc.id <= 12 && g.members.some((p) => p.klass === loc.id - 5)))
-      .map((n) => ({ index: n.index, tile: n.tile, x: n.x, y: n.y, movement: n.movement, talk: n.talk, dialogue: n.talk ? dialogues[n.talk - 1] ?? null : null })),
+      .map((n) => ({ index: n.index, tile: n.tile, x: n.x, y: n.y, prevX: n.x, prevY: n.y, movement: n.movement, talk: n.talk, dialogue: n.talk ? dialogues[n.talk - 1] ?? null : null })),
   };
   g.map = town;
   g.save.location = loc.id;

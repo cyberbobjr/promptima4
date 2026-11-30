@@ -71,7 +71,7 @@ Companion to `src/data/tables.ts`. Everything was extracted from `AVATAR.EXE` of
 | 1000:13B6 | mp_regen | +1/turn up to class max (cap 99) |
 | 1000:5851 | world_spawn | |
 | 1000:5712 | world_monsters_move | |
-| 1000:5293 | town_npcs_move | |
+| 1000:5293 | town_npcs_move | slots 31..0; 0 fixed, 1 wander (50% chance -> `51A7` with random `sx,sy`, 2 retries), `0x80` follow / `0xFF` attack (`dist>=2` -> `51A7`, else `0xFF` attacks). `1000:51A7` tries X first 50% of the time when `sx!=0` (and stops if blocked), else Y if `sy!=0`, else X; `0x80` never retries on block. `1000:4E94` checks bounds, `29EF` slow terrain, party/NPC collision (chests `0x3C` passable), 1/4 refusal to step back onto `(prevX,prevY)` (`1000:4FF8`), and terrain class |
 | 1000:95AA / 9414 | dungeon_spawn / dungeon_monsters_move | |
 | 1000:9209 | terrain_effects | bridge trolls, swamp/fields, dungeon traps (Winds / Falling Rocks / Pit) |
 | 1000:1584 | party_hazard_damage | ship hull -10 or 10+rand%15 each 50% |
