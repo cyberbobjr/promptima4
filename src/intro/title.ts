@@ -32,13 +32,53 @@ export class Title {
   private readonly script: Uint8Array;
   private readonly objBase: Uint8Array;
   private readonly frame: Uint8Array;
+  // Interpretation of the port: arrow-key + mouse navigation on the 1987 menu (original TITLE.EXE only takes R/J/I).
+  private selected = 0;
+  private inMenu = false;
+  private active = false;
+  private unbindPointer: (() => void) | null = null;
 
-  constructor(private readonly scr: Screen, private readonly keys: Keys, private readonly d: TitleData) {
+  constructor(private readonly scr: Screen, private readonly keys: Keys, private readonly d: TitleData, private readonly canvas?: HTMLCanvasElement) {
     this.baseMap = Uint8Array.from(d.baseMap.slice(0, MAP_W * MAP_H));
     this.script = Uint8Array.from(d.script);
     this.objBase = Uint8Array.from(d.objBase);
     this.frame = this.baseMap.slice();
     scr.animators.push((now) => this.animateCreatures(now), (now) => this.animateMap(now));
+    if (canvas) this.bindPointer(canvas);
+  }
+
+  private menuItemAt(canvas: HTMLCanvasElement, clientX: number, clientY: number): number {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return -1;
+    const col = Math.floor((((clientX - rect.left) / rect.width) * 320) / 8);
+    const row = Math.floor((((clientY - rect.top) / rect.height) * 200) / 8);
+    return row >= 17 && row <= 19 && col >= 8 && col <= 35 ? row - 17 : -1;
+  }
+
+  private bindPointer(canvas: HTMLCanvasElement) {
+    const onMove = (e: PointerEvent) => {
+      if (!this.active || !this.inMenu) { canvas.style.cursor = ""; return; }
+      const idx = this.menuItemAt(canvas, e.clientX, e.clientY);
+      canvas.style.cursor = idx >= 0 ? "pointer" : "";
+      if (idx >= 0 && idx !== this.selected) { this.selected = idx; this.drawSelection(); }
+    };
+    const onUp = (e: PointerEvent) => {
+      if (e.button !== 0 || !this.active) return;
+      if (!this.inMenu) { this.keys.push(" "); return; }
+      const idx = this.menuItemAt(canvas, e.clientX, e.clientY);
+      if (idx >= 0) {
+        this.selected = idx;
+        this.drawSelection();
+        this.keys.push(["r", "j", "i"][idx]);
+      }
+    };
+    canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("pointerup", onUp);
+    this.unbindPointer = () => {
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.style.cursor = "";
+    };
   }
 
   async load() {
@@ -214,12 +254,18 @@ export class Title {
     this.creatures = true;
   }
 
+  /** Draws the '>' selection marker beside the active menu row (interpretation of the port). */
+  private drawSelection() {
+    for (let k = 0; k < 3; k++) this.scr.glyph(k === this.selected ? 0x3e : 0x20, 9, 17 + k);
+  }
+
   /** FUN_1000_0b45 */
   drawMenu() {
     const s = this.scr;
     s.clearBox();
     const lines = [TITLE.menu0, TITLE.menu1, TITLE.menu2, TITLE.menu3, TITLE.menu4, TITLE.menu5, TITLE.menu6];
     lines.forEach((line, i) => s.printAt(line, MENU_POS[i][0], MENU_POS[i][1]));
+    this.drawSelection();
     s.col = 0x18; s.row = 0x10;
   }
 
@@ -229,37 +275,64 @@ export class Title {
    * aborted new game, as FUN_1000_0eaa calls FUN_1000_0bca); "menu": just the menu.
    */
   async run(mode: "start" | "redraw" | "menu"): Promise<"journey" | "new"> {
-    if (mode === "start") await this.intro();
-    else if (mode === "redraw") this.drawStatic();
-    let view = mode === "start";
-    for (;;) {
-      if (view) {
-        // FUN_1000_05a4: "Return to the view" — the vignette runs until a key is pressed
-        this.mapOn = true;
-        await this.keys.get(false);
-        this.mapOn = false;
-      }
-      this.drawMenu();
-      view = false;
+    if (this.canvas && !this.unbindPointer) this.bindPointer(this.canvas);
+    this.active = true;
+    try {
+      if (mode === "start") await this.intro();
+      else if (mode === "redraw") this.drawStatic();
+      let view = mode === "start";
       for (;;) {
-        const k = await this.keys.get();
-        const ch = k.key.length === 1 ? k.key.toLowerCase() : "";
-        if (ch > " " && ch <= "~") this.scr.glyph(ch.charCodeAt(0));
-        if (ch === "r") { view = true; break; }
-        if (ch === "i") return "new";
-        if (ch === "j") return "journey";
-        await titleBuzz(); // FUN_1000_0eaa: any other key (1000:21BF)
+        if (view) {
+          // FUN_1000_05a4: "Return to the view" — the vignette runs until a key is pressed
+          this.inMenu = false;
+          this.mapOn = true;
+          await this.keys.get(false);
+          this.mapOn = false;
+        }
+        this.drawMenu();
+        this.inMenu = true;
+        view = false;
+        for (;;) {
+          const k = await this.keys.get();
+          if (k.key === "ArrowUp") { this.selected = (this.selected + 2) % 3; this.drawSelection(); continue; }
+          if (k.key === "ArrowDown") { this.selected = (this.selected + 1) % 3; this.drawSelection(); continue; }
+          const ch = k.key === "Enter" || k.key === " "
+            ? ["r", "j", "i"][this.selected]
+            : k.key.length === 1 ? k.key.toLowerCase() : "";
+          if (ch > " " && ch <= "~") this.scr.glyph(ch.charCodeAt(0));
+          if (ch === "r") { this.selected = 0; this.inMenu = false; view = true; break; }
+          if (ch === "i") { this.selected = 2; this.inMenu = false; return "new"; }
+          if (ch === "j") { this.selected = 1; this.inMenu = false; return "journey"; }
+          await titleBuzz(); // FUN_1000_0eaa: any other key (1000:21BF)
+        }
       }
+    } finally {
+      this.active = false;
+      this.inMenu = false;
+      if (this.canvas) this.canvas.style.cursor = "";
     }
   }
 
-  stop() { this.mapOn = false; this.creatures = false; }
+  stop() {
+    this.mapOn = false;
+    this.creatures = false;
+    this.active = false;
+    this.inMenu = false;
+    this.unbindPointer?.();
+    this.unbindPointer = null;
+  }
 
   /** Message in the menu box, then back to the menu. */
   async notice(lines: string[]) {
-    const s = this.scr;
-    s.clearBox();
-    lines.forEach((l, i) => s.printAt(l, Math.max(1, (40 - l.length) >> 1), 16 + i));
-    await this.keys.get();
+    this.active = true;
+    this.inMenu = false;
+    try {
+      const s = this.scr;
+      s.clearBox();
+      lines.forEach((l, i) => s.printAt(l, Math.max(1, (40 - l.length) >> 1), 16 + i));
+      await this.keys.get();
+    } finally {
+      this.active = false;
+    }
   }
 }

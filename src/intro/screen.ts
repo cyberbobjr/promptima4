@@ -137,6 +137,9 @@ export class Keys {
   /** FUN_1000_3280: discard pending keys. */
   flush() { this.held = null; this.input.clear(); }
 
+  /** Pushes a synthetic key (used by mouse/touch clicks on the classic title screen). */
+  push(key: string) { this.input.push({ key, code: "", source: "pointer" }); }
+
   /** FUN_1000_3270: waits for a key with the blinking cursor, then blanks the cursor cell. */
   async get(cursor = true): Promise<Key> {
     let k = this.held;

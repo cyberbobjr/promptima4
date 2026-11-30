@@ -25,7 +25,7 @@ export async function runIntro(g: Game): Promise<SaveGame> {
   const data = await loadTitleData();
   const scr = new Screen(g.r.assets);
   const keys = new Keys(g.input, scr);
-  const title = new Title(scr, keys, data);
+  const title = new Title(scr, keys, data, g.r.gl.domElement);
   await title.load();
   const layer = g.layers.push({ name: "intro", fullscreen: true, draw: (r) => scr.draw(r, now()) });
   try {
