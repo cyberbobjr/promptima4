@@ -15,5 +15,7 @@
   "title.creditsSmall": "no human was hallucinated · © 2026",
   "title.hint": "Arrows and Enter, or a click",
   "title.musicOn": "Mute the music",
-  "title.musicOff": "Play the music"
+  "title.musicOff": "Play the music",
+  "title.classicMode": "Switch to original assets (1987)",
+  "title.modernMode": "Switch back to 2026 edition"
 }

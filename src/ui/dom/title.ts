@@ -21,6 +21,34 @@ export interface ModernTitle {
   hide(): void;
 }
 
+export interface ClassicReturn {
+  show(): void;
+  hide(): void;
+}
+
+/** Switches between the 2026 edition (PixelLab tiles, modern UI & sounds) and the 1987 original mode. */
+export async function switchEdition(classic: boolean): Promise<void> {
+  await updateConfig(classic
+    ? { tiles: { pack: "original" }, display: { title: "classic", layout: "classic", font: "auto" }, sound: { pack: "classic" } }
+    : { tiles: { pack: "pixellab" }, display: { title: "modern", layout: "modern", font: "auto" }, sound: { pack: "modern" } });
+  location.reload();
+}
+
+/** Bottom-left round knob on the classic 1987 title screen to switch back to the 2026 edition. */
+export function createClassicReturn(overlay: HTMLElement): ClassicReturn {
+  const label = t("title.modernMode");
+  const btn = h("button", {
+    type: "button", class: "pt-classic", title: label, "aria-label": label,
+    onclick: (e) => { e.stopPropagation(); void switchEdition(false); },
+  }, "26");
+  const wrap = h("div", { class: "pt-return-wrap", hidden: true }, h("div", { class: "pt-screen" }, btn));
+  overlay.append(wrap);
+  return {
+    show() { wrap.hidden = false; },
+    hide() { wrap.hidden = true; },
+  };
+}
+
 
 /** Links to the legal pages (public/legal/, in French) and the devlog (public/devlog/), opened in a new tab so that the game stays. */
 export function legalLinks(cls: string) {
@@ -100,7 +128,16 @@ export function createModernTitle(overlay: HTMLElement, g: Game): ModernTitle {
     };
     showMusic();
     onConfigChange(showMusic);
-    el.querySelector(".pt-screen")!.append(music);
+    const screen = el.querySelector(".pt-screen")!;
+    if (assets.originals) {
+      const label = t("title.classicMode");
+      const classic = h("button", {
+        type: "button", class: "pt-classic", title: label, "aria-label": label,
+        onclick: (e) => { e.stopPropagation(); void switchEdition(true); },
+      }, "87");
+      screen.append(classic);
+    }
+    screen.append(music);
     overlay.append(el);
     return el;
   }

@@ -103,17 +103,34 @@
 @keyframes pt-open { from { transform: scaleX(.02); opacity: 0; } 40% { transform: scaleX(.02); opacity: 1; } }
 @keyframes pt-slide { from { transform: translateY(-14cqw); } }
 
-/* music on/off: a round knob on the bottom right corner of the menu frame */
-.pt-music {
-  position: absolute; right: 1.2cqw; bottom: 1.2cqw; z-index: 1; width: 5.6cqw; height: 5.6cqw; border-radius: 50%; cursor: pointer;
-  padding: 0; font: 400 2.8cqw/1 system-ui, sans-serif; color: var(--pt-gold); background: #10132e; border: .6cqw solid var(--pt-frame);
+/* music on/off & classic 1987 mode: round knobs on the bottom corners of the menu frame */
+.pt-music, .pt-classic {
+  position: absolute; bottom: 1.2cqw; z-index: 1; width: 5.6cqw; height: 5.6cqw; border-radius: 50%; cursor: pointer;
+  padding: 0; color: var(--pt-gold); background: #10132e; border: .6cqw solid var(--pt-frame);
   display: grid; place-items: center;
 }
-.pt-music:hover { background: #1a1d48; }
-.pt-music:focus-visible { outline: .4cqw solid var(--pt-gold); outline-offset: .3cqw; }
+.pt-music { right: 1.2cqw; font: 400 2.8cqw/1 system-ui, sans-serif; }
+.pt-classic { left: 1.2cqw; font: 400 1.65cqw/1 var(--pt-pixel); letter-spacing: -.04em; }
+.pt-music:hover, .pt-classic:hover { background: #1a1d48; }
+.pt-music:focus-visible, .pt-classic:focus-visible { outline: .4cqw solid var(--pt-gold); outline-offset: .3cqw; }
 .pt-music.off { color: var(--pt-muted); }
 .pt-music.off::after { content: ""; position: absolute; width: 62%; height: .45cqw; background: currentColor; transform: rotate(-45deg); }
-.pt-root.opening:not(.done) .pt-music { animation: pt-fade .6s 3.4s ease-out both; }
+.pt-root.opening:not(.done) .pt-music,
+.pt-root.opening:not(.done) .pt-classic { animation: pt-fade .6s 3.4s ease-out both; }
+
+/* return to 2026 edition knob on the classic 1987 title screen */
+#overlay > .pt-return-wrap {
+  position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; container-type: size;
+  pointer-events: none;
+}
+#overlay > .pt-return-wrap[hidden] { display: none; }
+.pt-return-wrap .pt-screen { pointer-events: none; }
+.pt-return-wrap .pt-classic {
+  --pt-frame: #a6a8ff;
+  --pt-gold: #ffd36a;
+  --pt-pixel: "Press Start 2P", ui-monospace, monospace;
+  pointer-events: auto;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .pt-root *, .pt-root *::after { animation: none !important; }

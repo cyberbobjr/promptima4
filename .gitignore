@@ -7,12 +7,8 @@ src-tauri/gen/
 test-output/
 .env
 
-# Produced by `npm run extract` from the original game and never committed: the original graphics (tiles,
-# font, full-screen pictures), the manifest announcing them, the install's own PARTY.SAV and the tile packs
-# derived from the original tiles. The maps, dialogues and texts of assets/original/ are committed.
-assets/original/manifest.json
-assets/original/tiles/
-assets/original/font/
-assets/original/screens/
+# Produced by `npm run extract` from a local install: the install's own PARTY.SAV and the upscaled
+# tile packs derived from the original tiles. The original game assets (maps, dialogues, texts, tiles,
+# font, screens, manifest) are committed and bundled with the base package.
 assets/original/saves/party.sav.json
 assets/packs/*-derived/

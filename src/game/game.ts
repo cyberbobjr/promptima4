@@ -28,7 +28,7 @@ import { runDungeon } from "./dungeon";
 import { LOCATIONS } from "./locations";
 import { Sky, checkMoongate } from "./world/sky";
 import { decodeObjects, type WorldObject } from "./world/objects";
-import type { ModernTitle } from "../ui/dom/title";
+import type { ClassicReturn, ModernTitle } from "../ui/dom/title";
 import type { ModernCreation } from "../ui/dom/creation";
 import { partyDeath, pirateAmbush, worldFight, worldTurn } from "./world/monsters";
 import { board, exitTransport, sail, yell } from "./transport";
@@ -57,6 +57,8 @@ export class Game {
   objects: WorldObject[] = [];
   /** The port's title screen (DOM, set by the shell); null: TITLE.EXE's title only. */
   modernTitle: ModernTitle | null = null;
+  /** Return-to-2026-edition knob shown over TITLE.EXE's title screen. */
+  classicReturn: ClassicReturn | null = null;
   /** The port's character creation (DOM, set with the modern title); null: TITLE.EXE's. */
   modernCreation: ModernCreation | null = null;
   readonly con = new Console();

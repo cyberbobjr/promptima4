@@ -29,10 +29,12 @@ illustrations PixelLab, l'écran adaptatif et le titre de l'édition.
 
 <p align="center"><img src="docs/screenshots/tablet.png" alt="L'écran adaptatif sur tablette (portrait), avec la barre de commandes tactile" width="420"><br><sub>L'écran adaptatif sur tablette (portrait), avec la barre de commandes tactile</sub></p>
 
-### Avec les graphismes originaux (pour qui possède le jeu)
+### Avec les graphismes originaux de 1987
 
-Après `npm run extract` depuis votre propre copie (voir plus bas), les *Options* passent au style de 1987 :
-tuiles EGA, police 8x8, disposition d'écran d'origine, titre et création du personnage de TITLE.EXE.
+Cliquez sur le bouton **`87`** en bas à gauche du cadre du menu (ou passez par *Options*) pour basculer
+sur le mode 1987 complet : tuiles EGA, police 8x8, disposition d'écran d'origine, effets haut-parleur PC,
+titre et création du personnage de TITLE.EXE. Cliquez sur **`26`** depuis l'écran-titre de 1987 pour
+revenir à l'édition 2026.
 
 <table>
 <tr><td width="50%"><img src="docs/screenshots/original/title.png" alt="L'écran titre de 1987"><br><sub>L'écran titre de 1987</sub></td><td width="50%"><img src="docs/screenshots/original/world.png" alt="Le monde"><br><sub>Le monde</sub></td></tr>
@@ -41,41 +43,33 @@ tuiles EGA, police 8x8, disposition d'écran d'origine, titre et création du pe
 <tr><td width="50%"><img src="docs/screenshots/original/world-map.png" alt="La carte du monde (F3) avec les tuiles originales"><br><sub>La carte du monde (F3) avec les tuiles originales</sub></td><td width="50%"></td></tr>
 </table>
 
-Ces captures montrent les graphismes originaux d'Ultima IV, qui appartiennent à leurs ayants droit ; les
-fichiers eux-mêmes ne sont jamais dans ce dépôt.
-
 ## Données du jeu et graphismes originaux
 
 Aucun code original n'est exécuté (pas de DOSBox, pas d'émulation), et le moteur ne lit pas non plus
 les fichiers originaux : leur contenu a été **extrait** dans des formats modernes par un outil
 TypeScript, et le jeu ne lit que `assets/`.
 
-**Fourni avec le dépôt** : les cartes, dialogues, tables et catalogues de textes extraits du jeu
-(`assets/original/`, en JSON), leurs traductions françaises (`assets/i18n/`), et les graphismes, sons et
-musiques propres à l'édition 2026 (pack de tuiles et illustrations PixelLab, effets ElevenLabs, morceaux
-Suno). Un clone frais se joue tel quel, avec le style de l'édition.
+**Fourni avec le dépôt et embarqué par défaut** : les cartes, dialogues, tables, catalogues de textes et
+graphismes originaux (tuiles EGA, police 8x8, images plein écran) dans `assets/original/`, leurs
+traductions françaises (`assets/i18n/`), ainsi que les graphismes, sons et musiques propres à l'édition
+2026 (pack de tuiles et illustrations PixelLab, effets ElevenLabs, morceaux Suno). L'édition 2026 est
+affichée par défaut ; le bouton **`87`** sur l'écran-titre (ou *Options*) permet de basculer à tout
+moment sur les assets originaux de 1987.
 
-**Non fourni** : les graphismes originaux (tuiles EGA, police 8x8, images plein écran) et les packs de
-tuiles qui en dérivent. Si vous possédez Ultima IV (gratuit sur GOG), extrayez-les une fois pour jouer
-avec le style de 1987 (*Options* : pack `original` ou `scale4x-derived`, police originale, écran et
-titre de 1987) :
+**Non fourni** : votre `PARTY.SAV` local et les packs de tuiles agrandis dérivés des tuiles originales
+(`assets/packs/*-derived/`). Si vous possédez Ultima IV (gratuit sur GOG) et souhaitez relancer
+l'extracteur ou générer les packs Scale4x/Scale3x :
 
 ```powershell
 npm run extract -- --game-dir "C:\Program Files\GOG Galaxy\Games\Ultima 4"
 ```
 
 L'outil (`tools/extract-assets.ts`) décompresse `AVATAR.EXE` (EXEPACK) en mémoire, lit ses textes et
-ceux de `TITLE.EXE` aux offsets déclarés dans le code et réécrit `assets/original/` (les fichiers JSON
-versionnés ressortent inchangés de la version GOG). Il y ajoute les graphismes originaux et construit
-les packs Scale4x et Scale3x (`assets/packs/*-derived/`, `--no-packs` les saute) ; tout cela est ignoré
-par git. Sans `--game-dir`, il utilise `U4_GAME_DIR` ou l'emplacement GOG Galaxy ci-dessus.
-L'installation originale n'est jamais modifiée : les sauvegardes vont dans le dossier de données de
-l'application (Tauri) ou dans le `localStorage` (mode navigateur).
-
-Un build laisse les graphismes originaux hors de `dist/` même s'ils ont été extraits : un site déployé
-ne les sert donc jamais. Pour un build personnel qui les inclut (votre propre application de bureau),
-définissez `U4_BUNDLE_ORIGINALS=1` avant `npm run build` / `npm run tauri build`, et ne le distribuez
-pas.
+ceux de `TITLE.EXE` aux offsets déclarés dans le code, met à jour `assets/original/` et construit les
+packs Scale4x et Scale3x (`assets/packs/*-derived/`, `--no-packs` les saute). Sans `--game-dir`, il
+utilise `U4_GAME_DIR` ou l'emplacement GOG Galaxy ci-dessus. L'installation originale n'est jamais
+modifiée : les sauvegardes vont dans le dossier de données de l'application (Tauri) ou dans le
+`localStorage` (mode navigateur).
 
 Le code source déclare seulement *où* se trouve chaque texte original (par exemple
 `talk.youSay: 0x2a62`, un offset DS dans `AVATAR.EXE`) ; les textes viennent du catalogue extrait.

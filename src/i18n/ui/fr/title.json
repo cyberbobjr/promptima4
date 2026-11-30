@@ -15,5 +15,7 @@
   "title.creditsSmall": "aucun humain n'a été halluciné · © 2026",
   "title.hint": "Flèches et Entrée, ou un clic",
   "title.musicOn": "Couper la musique",
-  "title.musicOff": "Remettre la musique"
+  "title.musicOff": "Remettre la musique",
+  "title.classicMode": "Basculer sur les assets originaux (1987)",
+  "title.modernMode": "Revenir à l'édition 2026"
 }

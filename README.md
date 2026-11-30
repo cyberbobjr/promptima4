@@ -29,10 +29,11 @@ illustrations, the responsive screen and the edition's title.
 
 <p align="center"><img src="docs/screenshots/tablet.png" alt="The responsive screen on a tablet (portrait), with the touch command bar" width="420"><br><sub>The responsive screen on a tablet (portrait), with the touch command bar</sub></p>
 
-### With the original graphics (for owners of the game)
+### With the original 1987 graphics
 
-After `npm run extract` from your own copy (see below), *Options* switch to the 1987 look: EGA tiles, 8x8
-font, the original screen layout and TITLE.EXE's title and character creation.
+Click the **`87`** button on the bottom-left corner of the title menu (or use *Options*) to switch to the
+full 1987 look: EGA tiles, 8x8 font, the original screen layout, PC-speaker effects, and TITLE.EXE's title
+and character creation. Click **`26`** on the 1987 title screen to switch back to the 2026 edition.
 
 <table>
 <tr><td width="50%"><img src="docs/screenshots/original/title.png" alt="The 1987 title screen"><br><sub>The 1987 title screen</sub></td><td width="50%"><img src="docs/screenshots/original/world.png" alt="The overworld"><br><sub>The overworld</sub></td></tr>
@@ -41,38 +42,31 @@ font, the original screen layout and TITLE.EXE's title and character creation.
 <tr><td width="50%"><img src="docs/screenshots/original/world-map.png" alt="The world map (F3) with the original tiles"><br><sub>The world map (F3) with the original tiles</sub></td><td width="50%"></td></tr>
 </table>
 
-These captures show Ultima IV's original graphics, which belong to their rights holders; the files
-themselves are never in this repository.
-
 ## Game data and the original graphics
 
 No original code is executed (no DOSBox, no emulation), and the engine does not read the original
 files either: their content was **extracted** into modern formats by a TypeScript tool, and the game
 only reads `assets/`.
 
-**Shipped with the repository**: the maps, dialogues, tables and text catalogs extracted from the game
-(`assets/original/`, JSON), their French translations (`assets/i18n/`), and the 2026 edition's own
-graphics, sounds and music (PixelLab tile pack and illustrations, ElevenLabs effects, Suno tracks). A
-fresh clone is playable as is, with the edition's look.
+**Shipped with the repository and bundled by default**: the maps, dialogues, tables, text catalogs and
+original graphics (EGA tiles, 8x8 font, full-screen pictures) in `assets/original/`, their French
+translations (`assets/i18n/`), and the 2026 edition's own graphics, sounds and music (PixelLab tile pack
+and illustrations, ElevenLabs effects, Suno tracks). The 2026 edition is active by default; the **`87`**
+button on the title screen (or *Options*) switches to the original 1987 assets at any time.
 
-**Not shipped**: the original graphics (EGA tiles, 8x8 font, full-screen pictures) and the tile packs
-derived from them. If you own Ultima IV (it is free on GOG), extract them once to play with the 1987
-look (*Options*: tile pack `original` or `scale4x-derived`, original font, 1987 screen and title):
+**Not shipped**: your local `PARTY.SAV` and the upscaled tile packs derived from the original tiles
+(`assets/packs/*-derived/`). If you own Ultima IV (it is free on GOG) and want to re-run the extractor
+or generate the Scale4x/Scale3x packs:
 
 ```powershell
 npm run extract -- --game-dir "C:\Program Files\GOG Galaxy\Games\Ultima 4"
 ```
 
 The tool (`tools/extract-assets.ts`) unpacks `AVATAR.EXE` (EXEPACK) in memory, reads its texts and
-`TITLE.EXE`'s at the offsets declared in the source and rewrites `assets/original/` (the committed JSON
-files come out unchanged from the GOG release). It adds the original graphics and builds the Scale4x and
-Scale3x packs (`assets/packs/*-derived/`, `--no-packs` skips them); all of these are git-ignored.
-Without `--game-dir` it uses `U4_GAME_DIR` or the GOG Galaxy location above. The original install is
-never modified: saves go to the app data directory (Tauri) or to `localStorage` (browser mode).
-
-A build leaves the original graphics out of `dist/` even when they have been extracted, so a deployed
-site never serves them. For a personal build that includes them (your own desktop app), set
-`U4_BUNDLE_ORIGINALS=1` before `npm run build` / `npm run tauri build`, and do not distribute it.
+`TITLE.EXE`'s at the offsets declared in the source, refreshes `assets/original/`, and builds the Scale4x
+and Scale3x packs (`assets/packs/*-derived/`, `--no-packs` skips them). Without `--game-dir` it uses
+`U4_GAME_DIR` or the GOG Galaxy location above. The original install is never modified: saves go to the
+app data directory (Tauri) or to `localStorage` (browser mode).
 
 The source only declares *where* each original text lives (for example `talk.youSay: 0x2a62`, a DS
 offset in `AVATAR.EXE`); the texts themselves come from the extracted catalog at runtime.

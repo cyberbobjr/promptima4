@@ -19,7 +19,7 @@ import { installPointer } from "./ui/dom/pointer";
 import * as speaker from "./audio/speaker";
 import { initSoundPacks } from "./audio/sounds";
 import { installMusic } from "./audio/music";
-import { createModernTitle } from "./ui/dom/title";
+import { createClassicReturn, createModernTitle } from "./ui/dom/title";
 import { createModernCreation } from "./ui/dom/creation";
 import { installHud } from "./ui/dom/hud";
 import "./pwa";
@@ -56,6 +56,8 @@ async function main() {
   if (!originals || (params.get("title") ?? cfg.display.title) !== "classic") {
     game.modernTitle = createModernTitle(shell.overlay, game);
     game.modernCreation = createModernCreation(shell.overlay, game);
+  } else if (!params.has("title")) {
+    game.classicReturn = createClassicReturn(shell.overlay);
   }
   if (!originals || (params.get("layout") ?? cfg.display.layout) !== "classic") installHud(shell, game);
   renderer.resize();

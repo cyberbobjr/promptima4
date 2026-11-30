@@ -31,6 +31,7 @@ export async function runIntro(g: Game): Promise<SaveGame> {
   try {
     let mode: "start" | "redraw" | "menu" = "start";
     for (;;) {
+      g.classicReturn?.show();
       const choice = await title.run(mode);
       if (choice === "journey") {
         const save = await savedGame();
@@ -39,7 +40,7 @@ export async function runIntro(g: Game): Promise<SaveGame> {
         mode = "menu";
         continue;
       }
-      const save = await new NewGame(scr, keys, data, () => title.stop()).run();
+      const save = await new NewGame(scr, keys, data, () => { title.stop(); g.classicReturn?.hide(); }).run();
       if (save) {
         await writeSave("PARTY.SAV", encodeSave(save));
         return save;
@@ -47,6 +48,7 @@ export async function runIntro(g: Game): Promise<SaveGame> {
       mode = "redraw";
     }
   } finally {
+    g.classicReturn?.hide();
     title.stop();
     layer.remove();
   }

@@ -1,0 +1,1 @@
+{"name":"Original (EGA)","tileSize":16,"columns":16,"count":256,"image":"tiles.png","indexed":true,"animations":[{"kind":"scroll","tiles":[0,1,2,68,69,70,71,76]}]}
