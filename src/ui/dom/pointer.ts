@@ -267,7 +267,8 @@ export function installPointer(shell: Shell, g: Game): void {
       return;
     }
     const tile = tileAt(g.map, g.px + dx, g.py + dy);
-    if (d && (tile === T.DOOR || tile === T.LOCKED_DOOR) && g.map.kind === "town") {
+    // Open and Jimmy only work east or west (1000:4353, 1000:43F8)
+    if (d && dy === 0 && (tile === T.DOOR || tile === T.LOCKED_DOOR) && g.map.kind === "town") {
       stopWalk();
       openMenu([
         { label: t("pointer.open"), keys: ["o", ARROW[d]] },

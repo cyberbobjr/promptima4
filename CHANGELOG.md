@@ -5,6 +5,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Se
 
 ## [Unreleased]
 
+### Fixed
+
+- Town doors: the plain and locked door tiles (0x3B and 0x3A) were swapped, so O)pen refused almost every door (one could not leave the inn room at Skara Brae, nor open the doors of Lord British's castle). O)pen and J)immy now follow the original: east or west only, one open door at a time for 5 turns, no message after a successful Jimmy (#2).
+
 ## [1.0.0] - 2026-11-30
 
 ### Added

@@ -74,7 +74,7 @@ export class Game {
   /** Level access for spells and items while in a dungeon (set by dungeon.ts, all null elsewhere). */
   readonly dungeon: DungeonHooks = { cell: null, setCell: null, exit: null, refresh: null, peer: null, state: null };
   /** Town doors opened with O)pen, closing again after a few turns. */
-  openedDoors: { x: number; y: number; turns: number }[] = [];
+  openedDoor: { x: number; y: number; turns: number } | null = null;
   /** The overworld creatures still have to act for this turn (world/monsters.ts worldTurn). */
   private worldTurnPending = false;
   /** Monster that will attack at the end of this turn. */

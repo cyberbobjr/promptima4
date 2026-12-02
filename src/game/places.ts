@@ -95,10 +95,14 @@ export function moveNpcs(g: Game, town: TownMap) {
   }
 }
 
-/** Opened doors close again after 4 turns. */
+/** 1000:431D: the one opened door (DS:17FA/17FC, counter DS:17FE) closes again when its counter runs out; outside towns the counter is cleared. */
 export function closeDoors(g: Game) {
-  for (const d of g.openedDoors) if (--d.turns === 0) setTile(g.map, d.x, d.y, T.DOOR);
-  g.openedDoors = g.openedDoors.filter((d) => d.turns > 0);
+  const d = g.openedDoor;
+  if (!d) return;
+  if (g.map.kind !== "town") { g.openedDoor = null; return; }
+  if (--d.turns > 0) return;
+  setTile(g.map, d.x, d.y, T.DOOR);
+  g.openedDoor = null;
 }
 
 export async function enter(g: Game) {
@@ -144,7 +148,7 @@ export async function enterTown(g: Game, loc: LocationDef, level: number, at?: [
   g.save.location = loc.id;
   const [x, y] = at ?? townEntry(town);
   g.setPos(x, y);
-  g.openedDoors = [];
+  g.openedDoor = null;
 }
 
 /** Entry square (1000:3F4A): castles at the south edge, towns/villages at the west edge. */
@@ -207,32 +211,43 @@ export async function talk(g: Game) {
   g.endTurn();
 }
 
+/**
+ * 1000:4353 O)pen: any door still open is closed first (only one at a time), then only a door east or
+ * west of the party opens (dy != 0 is refused); 0x3B turns to floor 0x3E for 5 turns, 0x3A answers "Can't!"
+ * (1000:1199), anything else "Not Here!" (1000:11AA). Outside towns: "Open; " and "Not Here!".
+ */
 export async function open(g: Game) {
+  while (g.openedDoor) closeDoors(g);
+  if (g.map.kind !== "town") { g.con.print(MSG_CORE.openOutside); g.con.print(MSG_CORE.notHere); g.endTurn(); return; }
   g.con.print(MSG_CORE.open);
   const d = await g.askDir("");
   if (!d) return;
   const [dx, dy] = DIRS[d];
-  const x = g.px + dx, y = g.py + dy, t = tileAt(g.map, x, y);
-  if (t === T.DOOR) {
+  const x = g.px + dx, y = g.py;
+  const t = dy === 0 && x >= 0 && x <= 31 ? tileAt(g.map, x, y) : -1;
+  if (t === T.LOCKED_DOOR) g.con.print(MSG_CORE.cant);
+  else if (t === T.DOOR) {
+    g.openedDoor = { x, y, turns: 5 };
     setTile(g.map, x, y, T.BRICK_FLOOR);
-    g.openedDoors.push({ x, y, turns: 4 });
     cue("door");
     g.con.print(MSG_CORE.opened);
-  } else if (t === T.LOCKED_DOOR) g.con.print(MSG_CORE.cant);
-  else g.con.print(MSG_CORE.notHere);
+  } else g.con.print(MSG_CORE.notHere);
   g.endTurn();
 }
 
+/**
+ * 1000:43F8 J)immy: in town, a locked door 0x3A east or west of the party (dy != 0 is refused) becomes a
+ * door 0x3B for one key (DS:929E), with no message; otherwise "Not Here!" (1000:11AA) or "No keys left!".
+ */
 export async function jimmy(g: Game) {
   g.con.print(MSG_CORE.jimmy);
   const d = await g.askDir(MSG_CORE.dir);
   if (!d) return;
   const [dx, dy] = DIRS[d];
-  const x = g.px + dx, y = g.py + dy;
-  if (tileAt(g.map, x, y) !== T.LOCKED_DOOR) { g.con.print(MSG_CORE.notHere); g.endTurn(); return; }
-  if (g.save.keys <= 0) { g.con.print(MSG_CORE.noKeysLeft); g.endTurn(); return; }
-  g.save.keys--;
-  setTile(g.map, x, y, T.DOOR);
-  g.con.print(MSG_CORE.unlocked);
+  const x = g.px + dx, y = g.py;
+  const ok = g.map.kind === "town" && dy === 0 && x >= 0 && x <= 31 && tileAt(g.map, x, y) === T.LOCKED_DOOR;
+  if (!ok) g.con.print(MSG_CORE.notHere);
+  else if (g.save.keys <= 0) g.con.print(MSG_CORE.noKeysLeft);
+  else { g.save.keys--; setTile(g.map, x, y, T.DOOR); }
   g.endTurn();
 }

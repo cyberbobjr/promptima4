@@ -43,7 +43,7 @@ function toWorld(g: Game) {
   if (g.map.kind !== "world") {
     g.map = g.world;
     g.save.location = 0;
-    g.openedDoors = [];
+    g.openedDoor = null;
   }
   if (!g.onFoot && !g.onHorse) g.save.transport = T.AVATAR;
 }

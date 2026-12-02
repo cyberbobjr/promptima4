@@ -1053,6 +1053,7 @@
  "msg.core.shrineOf": "le Sanctuaire de\n",
  "msg.core.bang": "!\n",
  "msg.core.leaving": "Départ...\n",
+ "msg.core.openOutside": "Ouvrir; ",
  "msg.core.open": "Ouvrir: ",
  "msg.core.opened": "\nOuvert!\n",
  "msg.core.jimmy": "Crocheter!\n",

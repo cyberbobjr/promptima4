@@ -150,7 +150,8 @@ export class DungeonView {
 
   /** Door (and room entrance): wall with a cyan door panel (FUN_1000_b35c). */
   private doorMat(axisX: boolean) {
-    const packed = this.packFaceMat("packdoor", T.DOOR, axisX);
+    // keeps the 0x3A tile picture it always used (the town locked door, T.LOCKED_DOOR)
+    const packed = this.packFaceMat("packdoor", T.LOCKED_DOOR, axisX);
     if (packed) return packed;
     return this.mat(`door${axisX}`, () => {
       const fill = axisX ? 2 : 1;

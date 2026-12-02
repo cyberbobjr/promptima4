@@ -50,12 +50,12 @@ export const MSG_CORE = defineTexts("msg.core", {
   shrineOf: 0x179d,
   bang: 0x2900,
   leaving: 0x08d2,
+  /** printed outside towns (1000:4353) */
+  openOutside: 0x1800,
   open: 0x1807,
   opened: 0x180e,
   jimmy: 0x1818,
   noKeysLeft: 0x182b,
-  /** Not in the original: the door simply turns unlocked. */
-  unlocked: port(),
   klimb: 0x183a,
   altitude: 0x1841,
   toSecondFloor: 0x184b,
